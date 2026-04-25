@@ -1,0 +1,39 @@
+{
+  "entities": {
+    "Audit": {
+      "title": "Audit",
+      "description": "Represents a fairness audit result.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The UID of the user who owns the audit."
+        },
+        "name": {
+          "type": "string",
+          "description": "Descriptive name for the audit session."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the audit was performed."
+        },
+        "results": {
+          "type": "object",
+          "description": "Quantitative fairness metrics."
+        },
+        "insights": {
+          "type": "string",
+          "description": "AI-generated qualitative analysis."
+        }
+      },
+      "required": ["userId", "name", "timestamp", "results"]
+    }
+  },
+  "firestore": {
+    "/audits/{auditId}": {
+      "schema": "Audit",
+      "description": "Collection of fairness audits."
+    }
+  }
+}

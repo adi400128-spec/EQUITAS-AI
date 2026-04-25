@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidAudit(data) {
+      return data.userId is string &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 255 &&
+             data.timestamp is string &&
+             data.results is map &&
+             (data.insights == null || data.insights is string);
+    }
+
+    // Audits Collection
+    match /audits/{auditId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() && 
+                    request.resource.data.userId == request.auth.uid &&
+                    isValidAudit(request.resource.data);
+                    
+      allow update: if false; // Audits are immutable once saved for integrity
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}
